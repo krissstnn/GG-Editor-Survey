@@ -1,6 +1,7 @@
 import { notFound } from "next/navigation";
 import DynamicForm from "@/components/form/DynamicForm";
 import { editorSurveyTemplate } from "@/lib/editor-survey-template";
+import { youtubePackagingSurveyTemplate } from "@/lib/youtube-packaging-survey-template";
 
 export default async function SurveyPage({
   params,
@@ -11,6 +12,9 @@ export default async function SurveyPage({
 
   if (slug === "editor" && !process.env.DATABASE_URL) {
     return <DynamicForm survey={editorSurveyTemplate} />;
+  }
+  if (slug === "youtube-packaging" && !process.env.DATABASE_URL) {
+    return <DynamicForm survey={youtubePackagingSurveyTemplate} />;
   }
 
   let survey = null;
@@ -48,6 +52,13 @@ export default async function SurveyPage({
     if (slug === "editor") {
       console.warn("Using local editor survey template because database is unavailable.", error);
       return <DynamicForm survey={editorSurveyTemplate} />;
+    }
+    if (slug === "youtube-packaging") {
+      console.warn(
+        "Using local YouTube packaging survey template because database is unavailable.",
+        error
+      );
+      return <DynamicForm survey={youtubePackagingSurveyTemplate} />;
     }
     throw error;
   }

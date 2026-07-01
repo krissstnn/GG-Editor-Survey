@@ -13,7 +13,8 @@
     "seed:survey": "npx tsx prisma/seed-existing-survey.ts",
     "seed:content-scout": "npx tsx prisma/seed-content-scout.ts",
     "seed:mentor": "npx tsx prisma/seed-mentor.ts",
-    "seed:editor": "npx tsx prisma/seed-editor.ts"
+    "seed:editor": "npx tsx prisma/seed-editor.ts",
+    "seed:youtube-packaging": "npx tsx prisma/seed-youtube-packaging.ts"
   },
   "keywords": [],
   "author": "",

@@ -59,9 +59,9 @@ function AnimatedBlobs() {
 
 export default function DynamicForm({ survey }: Props) {
   const router = useRouter();
-  const [screen, setScreen] = useState<"hero" | "nda" | "form" | "submitting">(
-    survey.heroTitle ? "hero" : survey.ndaText ? "nda" : "form"
-  );
+  const [screen, setScreen] = useState<
+    "hero" | "nda" | "form" | "submitting" | "test-declined"
+  >(survey.heroTitle ? "hero" : survey.ndaText ? "nda" : "form");
   const [ndaChecked, setNdaChecked] = useState(false);
   const [currentPage, setCurrentPage] = useState(0);
   const [values, setValues] = useState<Record<string, unknown>>({});
@@ -109,7 +109,8 @@ export default function DynamicForm({ survey }: Props) {
 
   const handleNext = () => {
     if (values.testReadiness === "no") {
-      setError("К сожалению, анкета предусматривает небольшой обязательный тест.");
+      setError("");
+      setScreen("test-declined");
       return;
     }
     if (!validatePage()) {
@@ -153,7 +154,18 @@ export default function DynamicForm({ survey }: Props) {
     }
   };
 
-  const estimatedMinutes = Math.max(3, Math.ceil(survey.pages.length * 0.8));
+  const questionCount = survey.pages.reduce(
+    (total, current) => total + current.questions.length,
+    0
+  );
+  const estimatedMinutes = Math.max(3, Math.ceil(questionCount / 4));
+  const hasTestTask = survey.pages.some((p) =>
+    p.questions.some((q) =>
+      ["editor_test_task", "packaging_test_task"].includes(
+        String(q.config?.variant || "")
+      )
+    )
+  );
 
   // ── Hero screen ──
   if (screen === "hero") {
@@ -218,7 +230,9 @@ export default function DynamicForm({ survey }: Props) {
               </div>
               <div className="text-left">
                 <div className="hero-stat-label">Время</div>
-                <div className="hero-stat-value">~{estimatedMinutes} мин</div>
+                <div className="hero-stat-value">
+                  ~{estimatedMinutes} мин{hasTestTask ? " + тестовое" : ""}
+                </div>
               </div>
             </div>
             <div className="hero-stat">
@@ -245,7 +259,9 @@ export default function DynamicForm({ survey }: Props) {
               <ArrowRight className="h-5 w-5" />
             </button>
             <p className="mt-4 text-xs text-slate-400">
-              {survey.ndaText ? "Конфиденциальное исследование по приглашению" : "Ваши ответы анонимны и защищены"}
+              {survey.ndaText
+                ? "Конфиденциальное исследование по приглашению"
+                : "Ответы видит только команда Global Generation"}
             </p>
           </div>
         </div>
@@ -303,6 +319,36 @@ export default function DynamicForm({ survey }: Props) {
               Назад
             </button>
           )}
+        </div>
+      </div>
+    );
+  }
+
+  if (screen === "test-declined") {
+    return (
+      <div className="relative flex min-h-dvh flex-col items-center justify-center overflow-hidden p-6">
+        <AnimatedBlobs />
+        <div className="relative z-10 w-full max-w-lg">
+          <div className="animate-fade-scale glass-form p-6 text-center sm:p-8">
+            <div className="mx-auto mb-5 flex h-14 w-14 items-center justify-center rounded-2xl bg-blue-50/80">
+              <Layers className="h-7 w-7 text-blue-500" />
+            </div>
+            <h2 className="text-xl font-bold text-slate-900 sm:text-2xl">
+              Спасибо за интерес к вакансии!
+            </h2>
+            <p className="mt-4 text-sm leading-relaxed text-slate-600">
+              На этом этапе мы рассматриваем только кандидатов, готовых
+              выполнить небольшое тестовое задание. Оно помогает обеим сторонам
+              заранее понять, насколько нам подходит подход друг друга.
+            </p>
+            <button
+              onClick={() => setScreen("form")}
+              className="btn-cta mt-6 w-full"
+            >
+              <ChevronLeft className="h-4 w-4" />
+              Вернуться к ответу
+            </button>
+          </div>
         </div>
       </div>
     );
@@ -392,11 +438,17 @@ export default function DynamicForm({ survey }: Props) {
             ) : isLastPage ? (
               <>
                 <Send className="h-4 w-4" />
-                Отправить
+                {survey.slug === "youtube-packaging"
+                  ? "Отправить анкету"
+                  : "Отправить"}
               </>
             ) : (
               <>
-                Далее
+                {survey.slug === "youtube-packaging" && currentPage === 3
+                  ? "Перейти к тестовому"
+                  : survey.slug === "youtube-packaging"
+                    ? "Продолжить"
+                    : "Далее"}
                 <ChevronRight className="h-4 w-4" />
               </>
             )}

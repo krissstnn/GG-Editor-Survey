@@ -10,6 +10,7 @@ interface Props {
 export default function TextareaQuestion({ question, value, onChange }: Props) {
   const rows = (question.config?.rows as number) || 4;
   const minLength = (question.config?.minLength as number) || 0;
+  const placeholder = (question.config?.placeholder as string) || "";
 
   return (
     <div>
@@ -25,6 +26,7 @@ export default function TextareaQuestion({ question, value, onChange }: Props) {
         value={value}
         onChange={(e) => onChange(e.target.value)}
         rows={rows}
+        placeholder={placeholder}
         className="mt-1.5"
       />
       <div className="mt-1 flex justify-between text-xs text-gray-400">

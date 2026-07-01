@@ -7,6 +7,8 @@ import BooleanQuestion from "./BooleanQuestion";
 import ChipSelectQuestion from "./ChipSelectQuestion";
 import ConsentQuestion from "./ConsentQuestion";
 import EditorTestTaskQuestion from "./EditorTestTaskQuestion";
+import PackagingTestTaskQuestion from "./PackagingTestTaskQuestion";
+import PackagingWorkOverviewQuestion from "./PackagingWorkOverviewQuestion";
 
 export interface QuestionData {
   id: string;
@@ -55,6 +57,12 @@ export default function QuestionRenderer({
             onChange={handleChange}
           />
         );
+      }
+      if (question.config?.variant === "packaging_test_task") {
+        return <PackagingTestTaskQuestion question={question} />;
+      }
+      if (question.config?.variant === "packaging_work_overview") {
+        return <PackagingWorkOverviewQuestion />;
       }
       return (
         <ConsentQuestion

@@ -10,7 +10,10 @@ const rateLimitMap = new Map<string, number>();
 export async function POST(req: NextRequest, ctx: Ctx) {
   const { slug } = await ctx.params;
 
-  if (slug === "editor" && !process.env.DATABASE_URL) {
+  if (
+    ["editor", "youtube-packaging"].includes(slug) &&
+    !process.env.DATABASE_URL
+  ) {
     return NextResponse.json({
       id: "local-editor-response",
       score: 0,

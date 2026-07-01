@@ -1,6 +1,6 @@
 # GG Editor Survey
 
-Опросник для отбора монтажеров Global Generation с анкетой, сохранением откликов и административной панелью.
+Опросники для отбора специалистов Global Generation с анкетами, сохранением откликов и административной панелью.
 
 ## Что внутри
 
@@ -9,6 +9,7 @@
 - сохранение ответов в PostgreSQL через Prisma;
 - админка из исходного шаблона;
 - seed-скрипт для создания опросника монтажеров.
+- отдельная вакансия продюсера YouTube-упаковки с кейсами и тестовым.
 
 ## Быстрый старт
 
@@ -33,6 +34,7 @@ ADMIN_NAME="Admin"
 npx prisma migrate deploy
 npm run seed
 npm run seed:editor
+npm run seed:youtube-packaging
 ```
 
 Запуск локально:
@@ -48,10 +50,37 @@ npm run build
 npm run start
 ```
 
+## Деплой
+
+Проект использует тот же deployment-ready шаблон, что и `GG-Mentor-Survey`:
+Next.js standalone build, Prisma + Neon PostgreSQL и multi-stage Dockerfile.
+
+Перед первым запуском в production:
+
+```bash
+npx prisma migrate deploy
+npm run seed
+npm run seed:editor
+npm run seed:youtube-packaging
+```
+
+Для контейнерного деплоя:
+
+```bash
+docker build -t gg-editor-survey .
+docker run --env-file .env -p 3000:3000 gg-editor-survey
+```
+
+Обязательные переменные окружения перечислены в `.env.example`. AWS/ECR/EC2
+скрипт из `GG-Mentor-Survey` намеренно не скопирован: он содержит адреса и имена
+старой инфраструктуры и должен настраиваться отдельно для нового сервиса.
+
 ## URL
 
 - `/` — лендинг отбора монтажеров
 - `/s/editor` — анкета монтажера
+- `/youtube-packaging` — лендинг вакансии продюсера YouTube-упаковки
+- `/s/youtube-packaging` — анкета продюсера YouTube-упаковки
 - `/admin` — админка
 - `/admin/surveys/[id]/responses` — отклики по конкретному опросу
 - `/admin/surveys/[id]/responses/[rid]` — детальный просмотр отклика
