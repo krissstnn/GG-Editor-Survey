@@ -1,6 +1,5 @@
 import { CheckCircle } from "lucide-react";
 import { editorSurveyTemplate } from "@/lib/editor-survey-template";
-import { youtubePackagingSurveyTemplate } from "@/lib/youtube-packaging-survey-template";
 
 export default async function SuccessPage({
   params,
@@ -16,11 +15,6 @@ export default async function SuccessPage({
       title: editorSurveyTemplate.title,
       successMessage: editorSurveyTemplate.successMessage,
     };
-  } else if (slug === "youtube-packaging" && !process.env.DATABASE_URL) {
-    survey = {
-      title: youtubePackagingSurveyTemplate.title,
-      successMessage: youtubePackagingSurveyTemplate.successMessage,
-    };
   } else {
     try {
       const { prisma } = await import("@/lib/prisma");
@@ -34,15 +28,6 @@ export default async function SuccessPage({
         survey = {
           title: editorSurveyTemplate.title,
           successMessage: editorSurveyTemplate.successMessage,
-        };
-      } else if (slug === "youtube-packaging") {
-        console.warn(
-          "Using local YouTube packaging success message because database is unavailable.",
-          error
-        );
-        survey = {
-          title: youtubePackagingSurveyTemplate.title,
-          successMessage: youtubePackagingSurveyTemplate.successMessage,
         };
       } else {
         throw error;
